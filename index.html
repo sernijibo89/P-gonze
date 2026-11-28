@@ -16,7 +16,8 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 :root{color-scheme:light;--paper:#f7f4ee;--paper-2:#efe9dc;--surface:#fff;--ink:#12181f;--ink-2:#3c4650;--muted:#68727c;--line:#ddd5c3;--line-strong:#12181f;--accent:#e4572e;--accent-ink:#c2431d;--accent-soft:#fbe9e0;--navy:#0a1120;--navy-2:#101a30;--navy-line:#26334d;--navy-text:#eef1f6;--navy-muted:#a7b2c4;--teal:#0e7c6b;--teal-soft:#dff2ec;--gold:#b8860b;--gold-soft:#f7ecd2;--good:#177245;--good-soft:#e0f2e7;--bad:#b3372a;--bad-soft:#f9e7e3;--radius:14px;--font-display:"Bricolage Grotesque","Public Sans",sans-serif;--font-body:"Public Sans",-apple-system,"Segoe UI",sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,monospace}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#0c1219;--paper-2:#111922;--surface:#141d28;--ink:#eef1f4;--ink-2:#c3ccd4;--muted:#93a0ac;--line:#2a3540;--line-strong:#eef1f4;--accent:#f06a3d;--accent-ink:#ff8a5f;--accent-soft:#33201a;--teal:#3cbfa8;--teal-soft:#14332c;--gold:#d9a93c;--gold-soft:#332a12;--good:#4cc07f;--good-soft:#173325;--bad:#e07a6c;--bad-soft:#38211d}}
+html[data-theme="dark"]{color-scheme:dark;--paper:#0c1219;--paper-2:#111922;--surface:#141d28;--ink:#eef1f4;--ink-2:#c3ccd4;--muted:#93a0ac;--line:#2a3540;--line-strong:#eef1f4;--accent:#f06a3d;--accent-ink:#ff8a5f;--accent-soft:#33201a;--teal:#3cbfa8;--teal-soft:#14332c;--gold:#d9a93c;--gold-soft:#332a12;--good:#4cc07f;--good-soft:#173325;--bad:#e07a6c;--bad-soft:#38211d}
+@media (prefers-color-scheme:dark){html:not([data-theme]){color-scheme:dark;--paper:#0c1219;--paper-2:#111922;--surface:#141d28;--ink:#eef1f4;--ink-2:#c3ccd4;--muted:#93a0ac;--line:#2a3540;--line-strong:#eef1f4;--accent:#f06a3d;--accent-ink:#ff8a5f;--accent-soft:#33201a;--teal:#3cbfa8;--teal-soft:#14332c;--gold:#d9a93c;--gold-soft:#332a12;--good:#4cc07f;--good-soft:#173325;--bad:#e07a6c;--bad-soft:#38211d}}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 a{color:var(--accent-ink)}
@@ -52,6 +53,9 @@ nav.links a.active{color:#fff;background:var(--accent)}
 .nav-toggle{display:none;align-items:center;gap:.55rem;font-family:var(--font-body);font-weight:700;font-size:.95rem;color:var(--ink);background:transparent;border:2px solid var(--line-strong);border-radius:10px;padding:.55rem .95rem;min-height:2.75rem;cursor:pointer}
 .nav-toggle .bars{width:1.15rem;height:.85rem;border-top:2px solid currentColor;border-bottom:2px solid currentColor;position:relative;flex-shrink:0}
 .nav-toggle .bars::after{content:"";position:absolute;left:0;right:0;top:50%;margin-top:-1px;border-top:2px solid currentColor}
+.theme-toggle{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--font-body);font-weight:700;font-size:.9rem;color:var(--ink);background:var(--paper-2);border:2px solid var(--line);border-radius:10px;padding:.5rem .8rem;min-height:2.75rem;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .theme-icon{font-size:1.05rem;line-height:1}
 @media(max-width:880px){
 .nav-toggle{display:inline-flex}
 .nav-actions{margin-left:auto}
@@ -439,6 +443,7 @@ footer a:hover{color:#fff}
 .book-box p{color:var(--ink-2);max-width:34rem}
 .feat-num{font-family:var(--font-display);font-weight:800;font-size:1.6rem;color:var(--accent-ink);line-height:1}
 </style>
+<script>(function(){try{var t=localStorage.getItem("pgonze-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);}else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){document.documentElement.setAttribute("data-theme","dark");}else{document.documentElement.setAttribute("data-theme","light");}}catch(e){}})();</script>
 </head>
 <body>
 <header class="site-nav">
@@ -453,6 +458,7 @@ footer a:hover{color:#fff}
       <a href="https://calendly.com/jibowrites/30min" target="_blank" rel="noopener">Book a Call</a>
     </nav>
     <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark</span></button>
       <a class="btn btn-accent btn-sm" href="https://calendly.com/jibowrites/30min" target="_blank" rel="noopener">Apply for Sprint</a>
       <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open menu"><span class="bars" aria-hidden="true"></span>Menu</button>
     </div>
@@ -1424,6 +1430,25 @@ footer a:hover{color:#fff}
 
 <script>
 (function(){
+  var themeBtn=document.getElementById("themeToggle");
+  function paintTheme(t){
+    document.documentElement.setAttribute("data-theme",t);
+    if(themeBtn){
+      var dark=t==="dark";
+      themeBtn.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
+      var ic=themeBtn.querySelector(".theme-icon"); if(ic) ic.textContent=dark?"\u2600":"\u263e";
+      var lb=themeBtn.querySelector(".theme-label"); if(lb) lb.textContent=dark?"Light":"Dark";
+    }
+  }
+  function currentTheme(){return document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";}
+  if(themeBtn){
+    paintTheme(currentTheme());
+    themeBtn.addEventListener("click",function(){
+      var next=currentTheme()==="dark"?"light":"dark";
+      paintTheme(next);
+      try{localStorage.setItem("pgonze-theme",next);}catch(e){}
+    });
+  }
   var PAGES=["home","sprint","results","price","about","faq","legal","contract","apply"];
   function showPage(name){
     if(PAGES.indexOf(name)===-1) name="home";
